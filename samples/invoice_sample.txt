@@ -1,0 +1,12 @@
+ACME Office Supplies Ltd.
+Invoice #: INV-2026-00184
+Date: 2026-05-21
+Bill To: Globex Corporation
+
+Description                 Qty    Unit Price
+A4 Paper (box)               10        12.50
+Ballpoint Pens (pack)         8         3.75
+Stapler                       4         9.00
+
+Currency: USD
+Total: 191.00

@@ -1,0 +1,60 @@
+{
+  "name": "AI Invoice Approval",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "invoice-intake" },
+      "name": "Document Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": { "command": "python -m src.main {{$json[\"path\"]}}" },
+      "name": "Extract & Evaluate",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            { "value1": "={{$json[\"approval\"][\"approved\"]}}", "value2": true }
+          ]
+        }
+      },
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [720, 300]
+    },
+    {
+      "parameters": { "message": "Invoice auto-approved and posted." },
+      "name": "Notify: Approved",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [960, 200]
+    },
+    {
+      "parameters": { "message": "Routed to a human reviewer." },
+      "name": "Route to Reviewer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [960, 400]
+    }
+  ],
+  "connections": {
+    "Document Webhook": {
+      "main": [[{ "node": "Extract & Evaluate", "type": "main", "index": 0 }]]
+    },
+    "Extract & Evaluate": {
+      "main": [[{ "node": "Approved?", "type": "main", "index": 0 }]]
+    },
+    "Approved?": {
+      "main": [
+        [{ "node": "Notify: Approved", "type": "main", "index": 0 }],
+        [{ "node": "Route to Reviewer", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}
